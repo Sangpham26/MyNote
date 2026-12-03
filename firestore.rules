@@ -1,0 +1,250 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structures:
+//
+// Collection: users
+// Document ID: {uid} (Firebase Auth UID)
+// Fields (exact set required on create and update):
+//   - uid: string (required, immutable, must equal document ID and request.auth.uid on create)
+//   - email: string (required, immutable, <= 320 chars, must equal request.auth.token.email on create)
+//   - displayName: string (required, <= 120 chars)
+//   - photoURL: string | null (required key, nullable, <= 2048 chars if string)
+//   - role: string (required, enum: 'user' | 'admin'; must be 'user' on create; only active admin may change for other users)
+//   - status: string (required, enum: 'active' | 'disabled'; must be 'active' on create; only active admin may change for other users)
+//   - createdAt: timestamp (required, immutable, must equal request.time on create)
+//   - lastLoginAt: timestamp (required, must equal request.time on create and owner self-update)
+//
+// Collection: notes
+// Document ID: {noteId}
+// Fields (exact set required on create and update):
+//   - id: string (required, immutable, must equal document ID noteId)
+//   - ownerId: string (required, immutable, must equal request.auth.uid)
+//   - title: string (required, 1..200 chars)
+//   - content: string (required, <= 50000 chars)
+//   - tags: list (required, <= 20 items)
+//   - isPinned: bool (required)
+//   - status: string (required, enum: 'todo' | 'in_progress' | 'done')
+//   - priority: string (required, enum: 'low' | 'medium' | 'high')
+//   - dueDate: timestamp | null (required key, nullable)
+//   - reminderAt: timestamp | null (required key, nullable)
+//   - reminded: bool (required)
+//   - checklist: list (required, <= 100 items)
+//   - deletedAt: timestamp | null (required key, nullable)
+//   - createdAt: timestamp (required, immutable, must equal request.time on create)
+//   - updatedAt: timestamp (required, must equal request.time on create and update)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc(uid) {
+      return get(/databases/$(database)/documents/users/$(uid));
+    }
+
+    function isActiveUser() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && userDoc(request.auth.uid).data.status == 'active';
+    }
+
+    function isActiveAdmin() {
+      return isActiveUser()
+        && userDoc(request.auth.uid).data.role == 'admin';
+    }
+
+    // ===============================================================
+    // Domain Validators (used in both create and update)
+    // ===============================================================
+
+    function isValidUserData(data, uid) {
+      return data.keys().hasOnly([
+          'uid',
+          'email',
+          'displayName',
+          'photoURL',
+          'role',
+          'status',
+          'createdAt',
+          'lastLoginAt'
+        ])
+        && data.keys().hasAll([
+          'uid',
+          'email',
+          'displayName',
+          'photoURL',
+          'role',
+          'status',
+          'createdAt',
+          'lastLoginAt'
+        ])
+        && data.uid is string
+        && data.uid == uid
+        && data.email is string
+        && data.email.size() <= 320
+        && data.displayName is string
+        && data.displayName.size() <= 120
+        && (data.photoURL == null
+          || (data.photoURL is string && data.photoURL.size() <= 2048))
+        && data.role in ['user', 'admin']
+        && data.status in ['active', 'disabled']
+        && data.createdAt is timestamp
+        && data.lastLoginAt is timestamp;
+    }
+
+    function isValidNoteData(data, noteId) {
+      return data.keys().hasOnly([
+          'id',
+          'ownerId',
+          'title',
+          'content',
+          'tags',
+          'isPinned',
+          'status',
+          'priority',
+          'dueDate',
+          'reminderAt',
+          'reminded',
+          'checklist',
+          'deletedAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasAll([
+          'id',
+          'ownerId',
+          'title',
+          'content',
+          'tags',
+          'isPinned',
+          'status',
+          'priority',
+          'dueDate',
+          'reminderAt',
+          'reminded',
+          'checklist',
+          'deletedAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.id is string
+        && data.id == noteId
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 200
+        && data.content is string
+        && data.content.size() <= 50000
+        && data.tags is list
+        && data.tags.size() <= 20
+        && data.isPinned is bool
+        && data.status in ['todo', 'in_progress', 'done']
+        && data.priority in ['low', 'medium', 'high']
+        && (data.dueDate == null || data.dueDate is timestamp)
+        && (data.reminderAt == null || data.reminderAt is timestamp)
+        && data.reminded is bool
+        && data.checklist is list
+        && data.checklist.size() <= 100
+        && (data.deletedAt == null || data.deletedAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ===============================================================
+    // Collection: users/{uid}
+    // ===============================================================
+
+    match /users/{uid} {
+      // Owner can read their own profile even if disabled so the client can surface disabled state.
+      // Active admins can read any user profile.
+      allow get: if isSignedIn() && (request.auth.uid == uid || isActiveAdmin());
+
+      // Only active admins can list user documents.
+      allow list: if isActiveAdmin();
+
+      // Users can only create their own initial profile as an active 'user' with their verified auth email.
+      allow create: if isSignedIn()
+        && request.auth.uid == uid
+        && isValidUserData(request.resource.data, uid)
+        && request.auth.token.email is string
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.role == 'user'
+        && request.resource.data.status == 'active'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.lastLoginAt == request.time;
+
+      // Two mutually exclusive update paths:
+      // Case A: Active owner updating their own login/profile metadata only.
+      // Case B: Active admin updating another user's role and/or status only.
+      allow update: if (
+          isSignedIn()
+          && request.auth.uid == uid
+          && resource.data.status == 'active'
+          && isValidUserData(request.resource.data, uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'lastLoginAt',
+            'displayName',
+            'photoURL'
+          ])
+          && request.resource.data.lastLoginAt == request.time
+        ) || (
+          isActiveAdmin()
+          && request.auth.uid != uid
+          && isValidUserData(request.resource.data, uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'role',
+            'status'
+          ])
+          && request.resource.data.role in ['user', 'admin']
+          && request.resource.data.status in ['active', 'disabled']
+        );
+
+      // User documents cannot be deleted from clients.
+      allow delete: if false;
+    }
+
+    // ===============================================================
+    // Collection: notes/{noteId}
+    // ===============================================================
+
+    match /notes/{noteId} {
+      // Strict owner-only access for active users. Admins cannot access other users' notes.
+      allow read: if isActiveUser() && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isActiveUser()
+        && isValidNoteData(request.resource.data, noteId)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if isActiveUser()
+        && resource.data.ownerId == request.auth.uid
+        && isValidNoteData(request.resource.data, noteId)
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if isActiveUser() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // ===============================================================
+    // Default Deny All Other Paths
+    // ===============================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

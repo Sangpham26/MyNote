@@ -1,0 +1,336 @@
+@import "tailwindcss";
+
+/* Exclude skill documentation/scripts from Tailwind class scanning */
+@source not "../.agents";
+
+/* Class-based dark mode for Tailwind v4 */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================
+   3-Layer Design Token Architecture (from design-system/mynote/MASTER.md)
+   Layer 1: Primitive Tokens
+   ============================================================ */
+:root {
+  /* Primitives — Teal */
+  --primitive-teal-50: #F0FDFA;
+  --primitive-teal-100: #CCFBF1;
+  --primitive-teal-200: #99F6E4;
+  --primitive-teal-400: #2DD4BF;
+  --primitive-teal-500: #14B8A6;
+  --primitive-teal-600: #0D9488;
+  --primitive-teal-700: #0F766E;
+  --primitive-teal-800: #115E59;
+  --primitive-teal-900: #134E4A;
+  --primitive-teal-950: #042F2E;
+
+  /* Primitives — Orange (Accent) */
+  --primitive-orange-50: #FFF7ED;
+  --primitive-orange-200: #FED7AA;
+  --primitive-orange-400: #FB923C;
+  --primitive-orange-600: #EA580C;
+  --primitive-orange-700: #C2410C;
+  --primitive-orange-950: #1C0A00;
+
+  /* Primitives — Slate / Neutrals */
+  --primitive-white: #FFFFFF;
+  --primitive-slate-50: #F8FAFC;
+  --primitive-slate-100: #E8F1F4;
+  --primitive-slate-200: #CBD5E1;
+  --primitive-slate-300: #94A3B8;
+  --primitive-slate-500: #64748B;
+  --primitive-slate-600: #475569;
+  --primitive-slate-700: #334155;
+  --primitive-slate-800: #1E293B;
+  --primitive-slate-900: #0F172A;
+
+  /* Primitives — Dark Surfaces */
+  --primitive-dark-bg: #0B1315;
+  --primitive-dark-card: #111E22;
+  --primitive-dark-muted: #192B30;
+  --primitive-dark-border: #274148;
+
+  /* Primitives — Semantic Status */
+  --primitive-red-50: #FEF2F2;
+  --primitive-red-400: #F87171;
+  --primitive-red-600: #DC2626;
+  --primitive-red-700: #B91C1C;
+  --primitive-amber-50: #FFFBEB;
+  --primitive-amber-400: #FBBF24;
+  --primitive-amber-700: #B45309;
+  --primitive-emerald-50: #ECFDF5;
+  --primitive-emerald-400: #34D399;
+  --primitive-emerald-700: #047857;
+  --primitive-blue-50: #EFF6FF;
+  --primitive-blue-400: #60A5FA;
+  --primitive-blue-700: #1D4ED8;
+
+  /* Spacing (Density 6/10 — Standard) */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+
+  /* Radii */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+
+  /* Motion (2/10 — Subtle) */
+  --duration-fast: 150ms;
+  --duration-normal: 220ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ============================================================
+     Layer 2: Semantic Tokens (Light Mode)
+     ============================================================ */
+  --color-background: var(--primitive-teal-50);
+  --color-foreground: var(--primitive-teal-900);
+  --color-card: var(--primitive-white);
+  --color-card-foreground: var(--primitive-teal-900);
+  --color-muted: var(--primitive-slate-100);
+  --color-muted-foreground: var(--primitive-slate-600);
+  --color-border: #BEE3DD;
+  --color-border-strong: var(--primitive-teal-200);
+
+  --color-primary: var(--primitive-teal-700);
+  --color-primary-hover: var(--primitive-teal-800);
+  --color-on-primary: var(--primitive-white);
+  --color-secondary: var(--primitive-teal-100);
+  --color-on-secondary: var(--primitive-teal-900);
+
+  --color-accent: var(--primitive-orange-700);
+  --color-accent-hover: #9A3412;
+  --color-on-accent: var(--primitive-white);
+
+  --color-destructive: var(--primitive-red-600);
+  --color-destructive-hover: var(--primitive-red-700);
+  --color-on-destructive: var(--primitive-white);
+  --color-destructive-soft: var(--primitive-red-50);
+
+  --color-success: var(--primitive-emerald-700);
+  --color-success-soft: var(--primitive-emerald-50);
+  --color-warning: var(--primitive-amber-700);
+  --color-warning-soft: var(--primitive-amber-50);
+  --color-info: var(--primitive-blue-700);
+  --color-info-soft: var(--primitive-blue-50);
+
+  --color-ring: var(--primitive-teal-600);
+  --color-scrim: rgba(15, 23, 42, 0.55);
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(19, 78, 74, 0.06);
+  --shadow-md: 0 4px 10px rgba(19, 78, 74, 0.08);
+  --shadow-lg: 0 12px 24px rgba(19, 78, 74, 0.12);
+
+  /* ============================================================
+     Layer 3: Component Tokens
+     ============================================================ */
+  --header-height: 3.75rem;
+  --sidebar-width: 16.5rem;
+  --input-bg: var(--color-card);
+  --input-border: #94A3B8;
+  --card-hover-border: var(--primitive-teal-600);
+}
+
+.dark {
+  /* ============================================================
+     Layer 2: Semantic Tokens (Dark Mode — WCAG AA verified)
+     ============================================================ */
+  --color-background: var(--primitive-dark-bg);
+  --color-foreground: var(--primitive-teal-50);
+  --color-card: var(--primitive-dark-card);
+  --color-card-foreground: var(--primitive-teal-50);
+  --color-muted: var(--primitive-dark-muted);
+  --color-muted-foreground: var(--primitive-slate-300);
+  --color-border: var(--primitive-dark-border);
+  --color-border-strong: #355861;
+
+  --color-primary: var(--primitive-teal-400);
+  --color-primary-hover: #5EEAD4;
+  --color-on-primary: var(--primitive-teal-950);
+  --color-secondary: #15343A;
+  --color-on-secondary: var(--primitive-teal-100);
+
+  --color-accent: var(--primitive-orange-400);
+  --color-accent-hover: #FDBA74;
+  --color-on-accent: var(--primitive-orange-950);
+
+  --color-destructive: #EF4444;
+  --color-destructive-hover: #F87171;
+  --color-on-destructive: var(--primitive-white);
+  --color-destructive-soft: rgba(239, 68, 68, 0.16);
+
+  --color-success: var(--primitive-emerald-400);
+  --color-success-soft: rgba(52, 211, 153, 0.15);
+  --color-warning: var(--primitive-amber-400);
+  --color-warning-soft: rgba(251, 191, 36, 0.15);
+  --color-info: var(--primitive-blue-400);
+  --color-info-soft: rgba(96, 165, 250, 0.15);
+
+  --color-ring: var(--primitive-teal-400);
+  --color-scrim: rgba(2, 6, 23, 0.72);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 14px 28px rgba(0, 0, 0, 0.6);
+
+  --input-bg: #0E191C;
+  --input-border: #3B5B64;
+  --card-hover-border: var(--primitive-teal-400);
+}
+
+/* Tailwind v4 @theme mapping to semantic CSS variables */
+@theme inline {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  --color-bg: var(--color-background);
+  --color-fg: var(--color-foreground);
+  --color-surface: var(--color-card);
+  --color-surface-fg: var(--color-card-foreground);
+  --color-muted: var(--color-muted);
+  --color-muted-fg: var(--color-muted-foreground);
+  --color-border: var(--color-border);
+  --color-border-strong: var(--color-border-strong);
+
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-on-primary: var(--color-on-primary);
+  --color-secondary: var(--color-secondary);
+  --color-on-secondary: var(--color-on-secondary);
+
+  --color-accent: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
+  --color-on-accent: var(--color-on-accent);
+
+  --color-destructive: var(--color-destructive);
+  --color-destructive-hover: var(--color-destructive-hover);
+  --color-on-destructive: var(--color-on-destructive);
+  --color-destructive-soft: var(--color-destructive-soft);
+
+  --color-success: var(--color-success);
+  --color-success-soft: var(--color-success-soft);
+  --color-warning: var(--color-warning);
+  --color-warning-soft: var(--color-warning-soft);
+  --color-info: var(--color-info);
+  --color-info-soft: var(--color-info-soft);
+
+  --color-ring: var(--color-ring);
+  --color-scrim: var(--color-scrim);
+  --color-input-bg: var(--input-bg);
+  --color-input-border: var(--input-border);
+
+  --shadow-token-sm: var(--shadow-sm);
+  --shadow-token-md: var(--shadow-md);
+  --shadow-token-lg: var(--shadow-lg);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    scroll-padding-top: calc(var(--header-height) + 1rem);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  /* Accessible visible focus indicator */
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  a[href],
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}
+
+/* Markdown rendered content typography */
+.markdown-body {
+  line-height: 1.7;
+  word-break: break-word;
+}
+.markdown-body h1 { font-size: 1.5rem; font-weight: 700; margin: 1rem 0 0.5rem; }
+.markdown-body h2 { font-size: 1.25rem; font-weight: 700; margin: 0.9rem 0 0.45rem; }
+.markdown-body h3 { font-size: 1.1rem; font-weight: 600; margin: 0.75rem 0 0.35rem; }
+.markdown-body p { margin: 0.5rem 0; }
+.markdown-body ul { list-style: disc; padding-left: 1.5rem; margin: 0.5rem 0; }
+.markdown-body ol { list-style: decimal; padding-left: 1.5rem; margin: 0.5rem 0; }
+.markdown-body li { margin: 0.25rem 0; }
+.markdown-body blockquote {
+  border-left: 3px solid var(--color-primary);
+  padding-left: 0.875rem;
+  margin: 0.75rem 0;
+  color: var(--color-muted-foreground);
+}
+.markdown-body code {
+  background-color: var(--color-muted);
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.875em;
+}
+.markdown-body pre {
+  background-color: var(--color-muted);
+  padding: 0.875rem;
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+.markdown-body pre code {
+  background: transparent;
+  padding: 0;
+}
+.markdown-body a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.9rem;
+}
+.markdown-body th,
+.markdown-body td {
+  border: 1px solid var(--color-border);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+.markdown-body th {
+  background-color: var(--color-muted);
+  font-weight: 600;
+}
+.markdown-body hr {
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  margin: 1rem 0;
+}
+.markdown-body input[type="checkbox"] {
+  margin-right: 0.4rem;
+  accent-color: var(--color-primary);
+}
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
