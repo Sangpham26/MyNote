@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import {
   AlertTriangle,
   CalendarClock,
@@ -61,6 +62,15 @@ export function NotesSidebar({
 }: NotesSidebarProps) {
   const sortedTags = Object.entries(counts.byTag).sort((a, b) => b[1] - a[1]);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCloseMobile();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [mobileOpen, onCloseMobile]);
+
   const content = (
     <nav aria-label="Bộ lọc ghi chú" className="flex flex-col h-full p-3 space-y-5 overflow-y-auto">
       <div className="flex items-center justify-between lg:hidden pb-2 border-b border-border">
@@ -85,10 +95,7 @@ export function NotesSidebar({
             <button
               key={item.id}
               type="button"
-              onClick={() => {
-                onSelectSection(item.id);
-                onCloseMobile();
-              }}
+              onClick={() => onSelectSection(item.id)}
               aria-current={active ? 'page' : undefined}
               className={`w-full flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                 active
@@ -147,10 +154,7 @@ export function NotesSidebar({
               <button
                 key={p.id}
                 type="button"
-                onClick={() => {
-                  onSelectPriority(active ? null : p.id);
-                  onCloseMobile();
-                }}
+                onClick={() => onSelectPriority(active ? null : p.id)}
                 aria-pressed={active}
                 className={`w-full flex items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-sm transition-colors ${
                   active ? 'bg-secondary text-on-secondary font-semibold' : 'text-fg hover:bg-muted'
@@ -198,10 +202,7 @@ export function NotesSidebar({
                   <button
                     key={tag}
                     type="button"
-                    onClick={() => {
-                      onSelectTag(active ? null : tag);
-                      onCloseMobile();
-                    }}
+                    onClick={() => onSelectTag(active ? null : tag)}
                     aria-pressed={active}
                     className={`w-full flex items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-sm transition-colors ${
                       active
@@ -267,20 +268,30 @@ export function NotesSidebar({
         </div>
       </aside>
 
-      {/* Mobile drawer */}
-      {mobileOpen && (
+      {/* Mobile drawer với hiệu ứng trượt & thu phóng mượt */}
+      <div
+        aria-hidden={!mobileOpen}
+        className={`fixed inset-0 z-40 lg:hidden flex transition-opacity duration-200 ${
+          mobileOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
+        }`}
+      >
         <div
-          className="fixed inset-0 z-40 lg:hidden flex"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) onCloseMobile();
-          }}
+          className={`fixed inset-0 bg-scrim transition-opacity duration-200 ${
+            mobileOpen ? 'opacity-100' : 'opacity-0'
+          }`}
+          aria-hidden="true"
+          onClick={onCloseMobile}
+        />
+        <aside
+          className={`relative z-10 w-72 max-w-[85vw] bg-surface border-r border-border shadow-token-lg h-full origin-left transform transition-all duration-250 ease-out ${
+            mobileOpen
+              ? 'translate-x-0 scale-100 opacity-100'
+              : '-translate-x-full scale-95 opacity-0'
+          }`}
         >
-          <div className="fixed inset-0 bg-scrim" aria-hidden="true" onClick={onCloseMobile} />
-          <aside className="relative z-10 w-72 max-w-[85vw] bg-surface border-r border-border shadow-token-lg h-full">
-            {content}
-          </aside>
-        </div>
-      )}
+          {content}
+        </aside>
+      </div>
     </>
   );
 }
