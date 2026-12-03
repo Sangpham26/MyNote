@@ -38,7 +38,13 @@ export function Modal({
   const titleId = useId();
   const descId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) return;
@@ -47,13 +53,14 @@ export function Modal({
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    // Focus dialog container or first focusable control
+    // Focus chỉ chạy đúng 1 lần khi mở modal; ưu tiên phần tử trong thân modal thay vì nút header
     const timer = window.setTimeout(() => {
       const dialog = dialogRef.current;
       if (!dialog) return;
-      const firstFocusable = dialog.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
-      if (firstFocusable) {
-        firstFocusable.focus();
+      if (dialog.contains(document.activeElement)) return;
+      const bodyFocusable = bodyRef.current?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
+      if (bodyFocusable) {
+        bodyFocusable.focus();
       } else {
         dialog.focus();
       }
@@ -62,7 +69,7 @@ export function Modal({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.stopPropagation();
-        onClose();
+        onCloseRef.current();
         return;
       }
 
@@ -96,7 +103,7 @@ export function Modal({
       document.body.style.overflow = prevOverflow;
       previousFocusRef.current?.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
@@ -140,7 +147,7 @@ export function Modal({
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6">{children}</div>
+        <div ref={bodyRef} className="flex-1 overflow-y-auto px-4 py-4 sm:px-6">{children}</div>
 
         {footer && (
           <div className="flex items-center justify-end gap-2 border-t border-border px-4 py-3 sm:px-6 shrink-0 bg-muted/40">
