@@ -34,9 +34,9 @@ export function QuickAddNote({ onQuickCreate, onOpenFullEditor }: QuickAddNotePr
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         maxLength={200}
-        placeholder="Tạo nhanh ghi chú hoặc công việc... (nhấn Enter để lưu)"
+        placeholder="Tạo nhanh ghi chú hoặc công việc..."
         aria-label="Tạo nhanh ghi chú mới"
-        className="flex-1 rounded-lg bg-transparent px-3 py-2 text-sm text-fg placeholder:text-muted-fg focus:outline-none"
+        className="flex-1 min-w-0 rounded-lg bg-transparent px-3 py-2 text-base sm:text-sm text-fg placeholder:text-muted-fg focus:outline-none"
       />
       <div className="flex items-center gap-2 shrink-0">
         <Button

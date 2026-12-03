@@ -70,7 +70,7 @@ export function NotificationBell({
         <div
           role="region"
           aria-label="Danh sách nhắc nhở"
-          className="absolute right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-border bg-surface shadow-token-lg z-40 overflow-hidden"
+          className="fixed left-3 right-3 top-[calc(var(--header-height)+0.5rem)] sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 rounded-2xl border border-border bg-surface shadow-token-lg z-50 overflow-hidden"
         >
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <h3 className="text-sm font-bold text-fg">Nhắc nhở</h3>

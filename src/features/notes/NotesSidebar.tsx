@@ -3,11 +3,13 @@ import {
   CalendarClock,
   CalendarDays,
   CheckCircle2,
+  Download,
   FileText,
   Flag,
   Pin,
   Tag,
   Trash2,
+  Upload,
   X,
 } from 'lucide-react';
 import type { NoteCounts } from '../../lib/notesFilter';
@@ -22,6 +24,8 @@ interface NotesSidebarProps {
   onSelectSection: (section: NoteFilterType) => void;
   onSelectTag: (tag: string | null) => void;
   onSelectPriority: (priority: NotePriority | null) => void;
+  onExportJson?: () => void;
+  onImportJson?: () => void;
 }
 
 const SECTIONS: Array<{
@@ -52,6 +56,8 @@ export function NotesSidebar({
   onSelectSection,
   onSelectTag,
   onSelectPriority,
+  onExportJson,
+  onImportJson,
 }: NotesSidebarProps) {
   const sortedTags = Object.entries(counts.byTag).sort((a, b) => b[1] - a[1]);
 
@@ -210,6 +216,43 @@ export function NotesSidebar({
               })}
             </div>
           )}
+        </div>
+      )}
+
+      {/* Sao lưu / Nhập JSON (hiện trong drawer trên điện thoại) */}
+      {(onExportJson || onImportJson) && (
+        <div className="sm:hidden space-y-1.5 border-t border-border pt-4 mt-auto">
+          <span className="px-3 text-xs font-semibold uppercase tracking-wider text-muted-fg block">
+            Dữ liệu JSON
+          </span>
+          <div className="grid grid-cols-2 gap-2 px-1">
+            {onExportJson && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  onExportJson();
+                  onCloseMobile();
+                }}
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                Xuất JSON
+              </Button>
+            )}
+            {onImportJson && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  onImportJson();
+                  onCloseMobile();
+                }}
+              >
+                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                Nhập JSON
+              </Button>
+            )}
+          </div>
         </div>
       )}
     </nav>

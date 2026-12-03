@@ -234,6 +234,7 @@
     color: var(--color-foreground);
     scroll-padding-top: calc(var(--header-height) + 1rem);
     -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
   }
 
   body {
@@ -241,6 +242,20 @@
     min-height: 100dvh;
     background-color: var(--color-background);
     color: var(--color-foreground);
+    overflow-x: clip;
+  }
+
+  /* Khắc phục lỗi tràn chiều rộng trên iOS Safari cho input ngày/giờ */
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"] {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    -webkit-appearance: none;
+    appearance: none;
   }
 
   /* Accessible visible focus indicator */

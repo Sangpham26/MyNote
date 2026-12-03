@@ -301,30 +301,31 @@ export function NotesDashboardPage() {
   return (
     <div className="min-h-screen flex flex-col bg-bg text-fg">
       {/* Header */}
-      <header className="sticky top-0 z-30 h-[var(--header-height)] border-b border-border bg-surface/95 backdrop-blur">
-        <div className="h-full px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-4">
+      <header className="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur">
+        <div className="h-[var(--header-height)] px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-2 shrink-0">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="lg:hidden"
-              onClick={() => setSidebarOpen(true)}
-              aria-label="Mở danh mục lọc"
-            >
-              <Menu className="h-5 w-5" aria-hidden="true" />
-            </Button>
+            <div className="lg:hidden">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setSidebarOpen(true)}
+                aria-label="Mở danh mục lọc"
+              >
+                <Menu className="h-5 w-5" aria-hidden="true" />
+              </Button>
+            </div>
             <div className="flex items-center gap-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-on-primary font-bold text-sm shadow-token-sm">
                 M
               </div>
-              <span className="font-bold text-base tracking-tight text-fg hidden sm:inline">
+              <span className="font-bold text-base tracking-tight text-fg">
                 MyNote
               </span>
             </div>
           </div>
 
-          {/* Ô tìm kiếm tức thì */}
-          <div className="relative flex-1 max-w-md">
+          {/* Ô tìm kiếm tức thì (Desktop & Tablet) */}
+          <div className="hidden md:block relative flex-1 max-w-md">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-fg"
               aria-hidden="true"
@@ -362,26 +363,26 @@ export function NotesDashboardPage() {
               onMarkAllAsRead={reminders.markAllAsRead}
             />
 
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={handleExportJson}
-              title="Xuất ghi chú (JSON)"
-              aria-label="Xuất ghi chú ra JSON"
-              className="hidden sm:inline-flex"
-            >
-              <Download className="h-4 w-4" aria-hidden="true" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => fileInputRef.current?.click()}
-              title="Nhập ghi chú (JSON)"
-              aria-label="Nhập ghi chú từ tệp JSON"
-              className="hidden sm:inline-flex"
-            >
-              <Upload className="h-4 w-4" aria-hidden="true" />
-            </Button>
+            <div className="hidden sm:flex items-center gap-1">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handleExportJson}
+                title="Xuất ghi chú (JSON)"
+                aria-label="Xuất ghi chú ra JSON"
+              >
+                <Download className="h-4 w-4" aria-hidden="true" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => fileInputRef.current?.click()}
+                title="Nhập ghi chú (JSON)"
+                aria-label="Nhập ghi chú từ tệp JSON"
+              >
+                <Upload className="h-4 w-4" aria-hidden="true" />
+              </Button>
+            </div>
             <input
               ref={fileInputRef}
               type="file"
@@ -435,6 +436,34 @@ export function NotesDashboardPage() {
             </Button>
           </div>
         </div>
+
+        {/* Hàng tìm kiếm riêng full-width trên điện thoại */}
+        <div className="md:hidden px-3 pb-2.5">
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-fg"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={filter.search}
+              onChange={(e) => setFilter((prev) => ({ ...prev, search: e.target.value }))}
+              placeholder="Tìm tiêu đề, nội dung, thẻ..."
+              aria-label="Tìm kiếm ghi chú"
+              className="w-full rounded-lg border border-input-border bg-input-bg pl-9 pr-8 py-2 text-base text-fg placeholder:text-muted-fg focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/25"
+            />
+            {filter.search && (
+              <button
+                type="button"
+                onClick={() => setFilter((prev) => ({ ...prev, search: '' }))}
+                aria-label="Xóa từ khóa tìm kiếm"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted-fg hover:text-fg"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        </div>
       </header>
 
       <div className="flex flex-1 min-h-0">
@@ -455,6 +484,8 @@ export function NotesDashboardPage() {
           onSelectPriority={(priority) =>
             setFilter((prev) => ({ ...prev, priority }))
           }
+          onExportJson={handleExportJson}
+          onImportJson={() => fileInputRef.current?.click()}
         />
 
         <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-5 space-y-5 max-w-[1400px] mx-auto w-full">

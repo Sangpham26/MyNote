@@ -361,33 +361,39 @@ function NoteEditorModalInner({
 
         {/* Thuộc tính: Trạng thái, Ưu tiên, Hạn chót */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <Select
-            label="Trạng thái"
-            value={status}
-            onChange={(e) => {
-              markDirty();
-              setStatus(e.target.value as NoteStatus);
-            }}
-          >
-            <option value="todo">Chưa làm</option>
-            <option value="in_progress">Đang làm</option>
-            <option value="done">Đã hoàn thành</option>
-          </Select>
+          <div className="min-w-0">
+            <Select
+              label="Trạng thái"
+              value={status}
+              onChange={(e) => {
+                markDirty();
+                setStatus(e.target.value as NoteStatus);
+              }}
+              className="text-base sm:text-sm"
+            >
+              <option value="todo">Chưa làm</option>
+              <option value="in_progress">Đang làm</option>
+              <option value="done">Đã hoàn thành</option>
+            </Select>
+          </div>
 
-          <Select
-            label="Mức ưu tiên"
-            value={priority}
-            onChange={(e) => {
-              markDirty();
-              setPriority(e.target.value as NotePriority);
-            }}
-          >
-            <option value="low">Thấp</option>
-            <option value="medium">Trung bình</option>
-            <option value="high">Cao</option>
-          </Select>
+          <div className="min-w-0">
+            <Select
+              label="Mức ưu tiên"
+              value={priority}
+              onChange={(e) => {
+                markDirty();
+                setPriority(e.target.value as NotePriority);
+              }}
+              className="text-base sm:text-sm"
+            >
+              <option value="low">Thấp</option>
+              <option value="medium">Trung bình</option>
+              <option value="high">Cao</option>
+            </Select>
+          </div>
 
-          <div className="space-y-1.5">
+          <div className="min-w-0 space-y-1.5">
             <label htmlFor="note-due-date" className="block text-sm font-medium text-fg">
               Ngày hạn
             </label>
@@ -400,11 +406,11 @@ function NoteEditorModalInner({
                 setDueDateStr(e.target.value);
                 if (!e.target.value) setDueTimeStr('');
               }}
-              className="w-full rounded-lg border border-input-border bg-input-bg px-3 py-2 text-sm text-fg focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/25"
+              className="w-full min-w-0 max-w-full rounded-lg border border-input-border bg-input-bg px-3 py-2 text-base sm:text-sm text-fg focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/25"
             />
           </div>
 
-          <div className="space-y-1.5">
+          <div className="min-w-0 space-y-1.5">
             <label htmlFor="note-due-time" className="block text-sm font-medium text-fg">
               Giờ hạn (mặc định 23:59)
             </label>
@@ -417,14 +423,14 @@ function NoteEditorModalInner({
                 markDirty();
                 setDueTimeStr(e.target.value);
               }}
-              className="w-full rounded-lg border border-input-border bg-input-bg px-3 py-2 text-sm text-fg focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/25 disabled:opacity-50"
+              className="w-full min-w-0 max-w-full rounded-lg border border-input-border bg-input-bg px-3 py-2 text-base sm:text-sm text-fg focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/25 disabled:opacity-50"
             />
           </div>
         </div>
 
         {/* Nhắc nhở */}
-        <div className="rounded-xl border border-border bg-muted/40 p-3.5 space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="rounded-xl border border-border bg-muted/40 p-3.5 space-y-2.5 overflow-hidden">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <label
               htmlFor="note-reminder-at"
               className="text-sm font-semibold text-fg flex items-center gap-1.5"
@@ -467,16 +473,18 @@ function NoteEditorModalInner({
               )}
             </div>
           </div>
-          <input
-            id="note-reminder-at"
-            type="datetime-local"
-            value={reminderLocal}
-            onChange={(e) => {
-              markDirty();
-              setReminderLocal(e.target.value);
-            }}
-            className="w-full sm:w-auto rounded-lg border border-input-border bg-input-bg px-3 py-1.5 text-sm text-fg focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/25"
-          />
+          <div className="w-full sm:max-w-xs min-w-0">
+            <input
+              id="note-reminder-at"
+              type="datetime-local"
+              value={reminderLocal}
+              onChange={(e) => {
+                markDirty();
+                setReminderLocal(e.target.value);
+              }}
+              className="w-full min-w-0 max-w-full rounded-lg border border-input-border bg-input-bg px-3 py-2 text-base sm:text-sm text-fg focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/25"
+            />
+          </div>
           <p className="text-xs text-muted-fg">
             Lưu ý: Nhắc nhở chỉ hoạt động khi ứng dụng MyNote đang mở trên trình duyệt.
           </p>

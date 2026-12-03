@@ -150,10 +150,11 @@ export default function AdminDashboardPage() {
           <div className="flex items-center gap-3 min-w-0">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-sm font-medium text-fg hover:bg-muted transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 sm:px-3 py-1.5 text-sm font-medium text-fg hover:bg-muted transition-colors shrink-0"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              Quay lại ghi chú
+              <span className="hidden sm:inline">Quay lại ghi chú</span>
+              <span className="sm:hidden">Quay lại</span>
             </Link>
             <h1 className="text-base sm:text-lg font-bold text-fg truncate">
               Quản trị người dùng

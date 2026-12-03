@@ -14,12 +14,12 @@ export interface ModalProps {
 }
 
 const SIZE_CLASSES: Record<NonNullable<ModalProps['size']>, string> = {
-  sm: 'max-w-md rounded-2xl m-4',
-  md: 'max-w-lg rounded-2xl m-4',
-  lg: 'max-w-2xl rounded-2xl m-4',
-  xl: 'max-w-5xl rounded-2xl m-4',
+  sm: 'max-w-md max-h-[92dvh] rounded-2xl m-4',
+  md: 'max-w-lg max-h-[92dvh] rounded-2xl m-4',
+  lg: 'max-w-2xl max-h-[92dvh] rounded-2xl m-4',
+  xl: 'max-w-5xl max-h-[92dvh] rounded-2xl m-4',
   'full-mobile':
-    'w-full h-[100dvh] sm:h-auto sm:max-h-[92dvh] sm:max-w-5xl sm:rounded-2xl sm:m-4 rounded-none',
+    'w-full h-[100dvh] max-h-[100dvh] sm:h-auto sm:max-h-[92dvh] sm:max-w-5xl sm:rounded-2xl sm:m-4 rounded-none',
 };
 
 const FOCUSABLE_SELECTOR =
@@ -121,9 +121,9 @@ export function Modal({
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
         tabIndex={-1}
-        className={`flex flex-col w-full bg-surface text-surface-fg border border-border shadow-token-lg overflow-hidden max-h-[95dvh] ${SIZE_CLASSES[size]}`}
+        className={`flex flex-col w-full bg-surface text-surface-fg border-0 sm:border border-border shadow-token-lg overflow-hidden ${SIZE_CLASSES[size]}`}
       >
-        <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-6 shrink-0">
+        <div className="flex items-center justify-between gap-2 sm:gap-3 border-b border-border px-4 py-3 sm:px-6 shrink-0">
           <div className="min-w-0">
             <h2 id={titleId} className="text-base sm:text-lg font-semibold text-fg truncate">
               {title}
@@ -147,10 +147,10 @@ export function Modal({
           </div>
         </div>
 
-        <div ref={bodyRef} className="flex-1 overflow-y-auto px-4 py-4 sm:px-6">{children}</div>
+        <div ref={bodyRef} className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-4 sm:px-6">{children}</div>
 
         {footer && (
-          <div className="flex items-center justify-end gap-2 border-t border-border px-4 py-3 sm:px-6 shrink-0 bg-muted/40">
+          <div className="flex items-center justify-end gap-2 border-t border-border px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:pb-3 sm:px-6 shrink-0 bg-muted/40">
             {footer}
           </div>
         )}
